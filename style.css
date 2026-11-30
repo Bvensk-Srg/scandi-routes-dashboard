@@ -13,6 +13,8 @@
   --shadow: 0 4px 24px rgba(11, 37, 69, 0.06);
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-future: "Orbitron", "Exo 2", "Space Grotesk", sans-serif;
+  --font-tech: "Exo 2", "Space Grotesk", "Inter", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -32,26 +34,7 @@ h2 { font-size: 1.15rem; }
 h3 { font-size: .95rem; margin-top: 1.1rem; }
 a { color: var(--fjord); }
 
-/* ---- Top bar ---------------------------------------------------------- */
-.topbar {
-  position: sticky; top: 0; z-index: 10; overflow: hidden;
-  background: linear-gradient(120deg, rgba(11, 37, 69, .94), rgba(31, 95, 139, .9));
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(168, 216, 240, .35);
-}
-.topbar-arcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.topbar-arcs path { fill: none; stroke: var(--ice); stroke-width: 1; opacity: .25; }
-.topbar-arcs path.grid { opacity: .07; }
-.topbar-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 1rem 1.5rem 0; }
-.brand { display: flex; gap: .9rem; align-items: center; }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 10px; flex: none;
-  background: linear-gradient(135deg, var(--ice), var(--glacier));
-  box-shadow: 0 0 18px rgba(168, 216, 240, .55);
-}
-.subtitle { margin: 0; color: var(--frost); font-size: .88rem; }
-
-.tabs { display: flex; gap: .25rem; margin-top: .9rem; flex-wrap: wrap; }
+/* ---- Header (hero): see the 'Hero header' section at the end ---- */
 .tab {
   font: 500 .92rem var(--font-body); color: var(--frost);
   background: transparent; border: 0; border-bottom: 2px solid transparent;
@@ -188,4 +171,80 @@ footer { max-width: 1320px; margin: 0 auto; padding: 0 1.5rem 2rem; color: #3d54
 @media (min-width: 1600px) {
   body { font-size: 16px; }
   main, .topbar-inner, footer { max-width: 1500px; }
+}
+
+/* ---- Hero header: Scandinavia Route Planning (SPEC 9b, update 30 Nov) ---- */
+.topbar {
+  position: relative;                       /* not sticky: the header is tall */
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 45% 80% at 82% 45%, rgba(79, 163, 209, .30), transparent 70%),
+    linear-gradient(120deg, #06152b 0%, var(--nordic-night) 42%, #17507a 100%);
+  border-bottom: 1px solid rgba(168, 216, 240, .35);
+}
+.topbar-inner {
+  position: relative; z-index: 1;           /* text always above the map */
+  max-width: 1320px; margin: 0 auto; padding: 2.1rem 1.5rem 0;
+  min-height: 300px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.brand { display: flex; gap: 1.2rem; align-items: center; max-width: 60%; }
+.brand-emblem { width: 92px; height: 92px; flex: none; filter: drop-shadow(0 0 12px rgba(168, 216, 240, .45)); }
+.emblem-ring { fill: rgba(11, 37, 69, .35); stroke: var(--ice); stroke-opacity: .6; stroke-width: 1; }
+.topbar h1 {
+  font: 700 2.15rem/1.12 var(--font-future); letter-spacing: .1em; text-transform: uppercase;
+  margin: 0 0 .55rem;
+  background: linear-gradient(90deg, #ffffff 0%, var(--ice) 55%, var(--aurora) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgba(168, 216, 240, .25));
+}
+.topbar .subtitle { margin: 0; font: 400 .98rem/1.5 var(--font-body); color: #E6F0F7; max-width: 60ch; }
+
+/* Map sits in the right part of the header, below the text layer */
+.hero-map {
+  position: absolute; z-index: 0; pointer-events: none;
+  top: 10px; bottom: 10px; right: max(1.5rem, calc((100vw - 1320px) / 2 + 1.5rem));
+  height: calc(100% - 20px); width: auto; max-width: 34%;
+}
+.hero-map .land { fill: #4FA3D1; fill-opacity: .06; stroke: #A8D8F0; stroke-opacity: .16; stroke-width: .5; }
+.hero-map .land-hi { fill: var(--ice); fill-opacity: .20; stroke: var(--ice); stroke-opacity: .75; stroke-width: .7;
+  filter: drop-shadow(0 0 5px rgba(168, 216, 240, .55)); }
+.hero-map .route { fill: none; stroke: var(--aurora); stroke-opacity: .75; stroke-width: 1; stroke-dasharray: 3 3;
+  animation: route-dash 8s linear infinite; }
+.hero-map .route.out { stroke: var(--ice); stroke-opacity: .28; stroke-width: .8; stroke-dasharray: 2 4; }
+.hero-map .ap { fill: var(--ice); fill-opacity: .9; }
+.hero-map .ap-glow { fill: var(--aurora); fill-opacity: .18; }
+.hero-map .ap.hub { fill: #fff; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .95)); }
+.hero-map .ap-label { fill: #fff; font: 600 9px var(--font-future); letter-spacing: .12em; }
+.hero-map .plane { fill: #fff; filter: drop-shadow(0 0 3px rgba(168, 216, 240, .95)); }
+.hero-map .plane-static { display: none; }
+@keyframes route-dash { to { stroke-dashoffset: -60; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-map .route { animation: none; }
+  .hero-map .plane-anim { display: none; }
+  .hero-map .plane-static { display: inline; }
+  .panel, .subpanel.active { animation: none; }
+}
+
+/* Tabs */
+.tabs { margin-top: 1.8rem; }
+.tab { font-family: var(--font-tech); letter-spacing: .05em; color: #E6F0F7; }
+
+/* Exo 2 for key numbers and eyebrow labels; body text stays Inter */
+.kpi-value, .seg-card .seg-size, .slider-value, .confusion .cell { font-family: var(--font-tech); letter-spacing: .02em; }
+.eyebrow { font-family: var(--font-tech); letter-spacing: .14em; }
+
+/* Narrower screens: text gets the full width, map is hidden so it never covers text */
+@media (max-width: 1100px) {
+  .brand { max-width: 62%; }
+  .topbar h1 { font-size: 1.75rem; }
+}
+@media (max-width: 820px) {
+  .hero-map { display: none; }
+  .brand { max-width: none; }
+  .topbar-inner { min-height: 0; padding-top: 1.4rem; }
+  .brand-emblem { width: 64px; height: 64px; }
+  .topbar h1 { font-size: 1.3rem; letter-spacing: .07em; }
+  .topbar .subtitle { font-size: .9rem; }
+  .tabs { margin-top: 1.1rem; }
+  .tab { padding: .5rem .7rem; font-size: .85rem; }
 }
